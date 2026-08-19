@@ -1,0 +1,128 @@
+/* ==========================
+   Base
+========================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+  scroll-behavior: smooth;
+}
+
+/* ==========================
+Scrollbar
+========================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #14110f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c8a96a;
+  border-radius: 20px;
+}
+
+/* ==========================
+Selection
+========================== */
+
+::selection {
+  background: #c8a96a;
+  color: #14110f;
+}
+
+/* ==========================
+Images
+========================== */
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ==========================
+Cards Hover
+========================== */
+
+.feature-card,
+.stat-card,
+.dashboard-card {
+  transition: 0.3s;
+}
+
+.feature-card:hover,
+.stat-card:hover,
+.dashboard-card:hover {
+  transform: translateY(-8px);
+}
+
+/* ==========================
+Buttons
+========================== */
+
+button,
+.btn {
+  transition: 0.3s;
+}
+
+button:hover,
+.btn:hover {
+  transform: translateY(-3px);
+}
+
+/* ==========================
+Tables
+========================== */
+
+table {
+  border-collapse: collapse;
+}
+
+th {
+  font-weight: 600;
+}
+
+/* ==========================
+Inputs
+========================== */
+
+input,
+select {
+  outline: none;
+}
+
+/* ==========================
+Modal Animation
+========================== */
+
+.modal {
+  animation: fade 0.25s ease;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==========================
+Responsive
+========================== */
+
+@media (max-width: 768px) {
+  nav ul {
+    gap: 18px;
+    font-size: 14px;
+  }
+}
