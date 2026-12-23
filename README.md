@@ -1,120 +1,58 @@
-# Hotel Payment Tracker — React Frontend
+# HotelPay · React payment desk
 
-This is a React (Vite) rewrite of the original static HTML/CSS/JS frontend
-from `Hotel-Payment-Tracker-Nodemailer`. **The Express/MongoDB/Nodemailer
-backend is unchanged** — copy your existing `backend/` folder alongside
-this project (or keep it where it is) and run it as before.
+**Which transactions make up today’s billed amount?** This Vite version moves the reporting workflow into React. Reception can search by guest, filter by payment date or status and reconcile the latest transactions with daily billing.
 
-## What changed
+<a href="docs/review/desktop.webp"><img width="75%" src="docs/review/desktop.webp" alt="Guest ledger with paid and pending sample transactions"></a> <a href="docs/review/mobile.webp"><img width="22%" src="docs/review/mobile.webp" alt="Guest ledger with paid and pending sample transactions on a phone"></a>
 
-- 5 separate HTML pages → a single-page app with React Router
-  (`/`, `/registration`, `/payments`, `/reports`, `/analytics`, `/about`).
-- Vanilla DOM manipulation (`innerHTML`, `getElementById`, global
-  `window.editX` functions) → React state (`useState`/`useEffect`) and
-  props. There's no more manual HTML-escaping needed for XSS safety —
-  React escapes text content by default.
-- `js/helper.js`'s report/analytics calculations were moved into
-  `src/utils/paymentStats.js` as plain, testable functions.
-- All `fetch()` calls to the API were centralized in `src/api.js`.
-- Utility styles and original SVG icon masks are bundled locally. No external fonts are loaded.
+*Fictional payment records in a local browser demo · [Desktop](docs/review/desktop.webp) · [Mobile](docs/review/mobile.webp)*
 
-## Project structure
+## How it works
 
-```
-src/
-  api.js                   # fetch wrapper for /api/payments and /api/registrations
-  App.jsx                  # routes
-  main.jsx                 # React entry point
-  styles.css               # ported from css/style.css
-  components/
-    Navbar.jsx
-    Footer.jsx
-  pages/
-    Home.jsx
-    Registration.jsx
-    Payments.jsx
-    Reports.jsx
-    Analytics.jsx
-    About.jsx
-  utils/
-    paymentStats.js         # ported from js/helper.js
-public/
-  image/hotel.jpg
+React requests payments and registrations from Express. Mongoose provides persistence. Pure calculation functions select the latest ten entries by date and keep pending amounts out of collected revenue.
+
+**Collected revenue** includes Paid rows only. **Pending** is the outstanding balance. **Billed** is the sum of the two. This project records payments and does not process money.
+
+**Related coursework** · [Plain HTML and JavaScript](https://github.com/Udayparimi/FSD-Lab8/tree/codex/local-hotel-demo) · [Next.js App Router](https://github.com/Udayparimi/FSD-Lab9-10/tree/codex/local-hotel-demo). Each version includes its own backend. Occupancy is a placeholder wherever shown. The ledger has no room inventory feed.
+
+## Run locally
+
+Use Node.js 24, npm and a local MongoDB 8 instance on loopback. Start with a **fresh, dedicated database**. The commands use a POSIX shell from the repository root. On PowerShell, set the same variables in the API process environment. The example URI contains no credentials.
+
+```sh
+cd backend
+npm ci
+export MONGO_URI=mongodb://127.0.0.1:27017/review_fsd_lab08
+export ENABLE_EMAIL=false
+npm start
 ```
 
-## Setup
+Start the frontend in a second terminal from the repository root.
 
-1. Install dependencies (requires internet access to the npm registry):
+```sh
+npm ci
+npm run dev
+```
 
-   ```bash
-   npm install
-   ```
+Open `http://localhost:5173/`. The included API listens on loopback port 5000.
 
-2. Copy the env file and adjust if your backend runs somewhere other than
-   `http://localhost:5000`:
+## Try it and verify
 
-   ```bash
-   cp .env.example .env
-   ```
+1. Open Payments. Record ₹600 as Paid and ₹350 as Pending for two fictional guests.
+2. Check ₹950 billed and ₹600 collected. Select Pending. The matching balance should be ₹350 and collected revenue should be zero.
+3. Clear filters. Search for a missing guest to check the empty state, then restore the full ledger.
 
-3. In a separate terminal, start the existing backend (unchanged):
+### Optional email exercise
 
-   ```bash
-   cd backend
-   npm install
-   npm start   # or: node server.js
-   ```
+Email is disabled by default. For an isolated test only, set `ENABLE_EMAIL=true` and `TEST_MAIL_TO` to the one permitted demo inbox. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER` and `SMTP_PASS` on the backend using a test provider. Match the provider’s TLS settings. Keep credentials out of Git and the browser. Use synthetic guest addresses only. Leave delivery off during normal demonstrations.
 
-   Make sure `backend/.env` has a valid `MONGO_URI` and, if you want
-   payment-receipt emails to send, the `SMTP_*` values.
+Run `npm run build` in the repository root for the production bundle. Run `node --test paymentStats.test.mjs` from the repository root for revenue, date ordering and latest-ten regressions.
 
-4. Start the React dev server:
+## Access and recovery
 
-   ```bash
-   npm run dev
-   ```
+Use synthetic data on loopback. Development access is unauthenticated. The private HTTPS configuration supports a single trusted operator. Keep the database private. Follow the [operations guide](OPERATIONS.md) for HTTPS, secret separation, encrypted archives, restore drills and an optional backup timer. Run `python ops/test_backup.py` after installing the recovery dependencies. No live service or backup schedule is enabled by this repository.
 
-   Vite will print a local URL (typically `http://localhost:5173`).
+**Next step** · Add a browser test for editing an entry while filters are active.
 
-## Build for production
+### Media and license
 
-Use Node 24. Run `npm ci` in both the repository root and backend, then `npm run build` in the root. Production browsers use same-origin /api requests. Use the private operator configuration below before starting either service. Never bundle operator credentials into JavaScript.
-
-## Notes
-
-- The registration form's file input still only sends the **filename** to
-  the backend (no multer/file storage there), matching the original
-  behavior.
-- The "Room Occupancy" percentages on the Analytics page were static
-  placeholders in the original app (no occupancy data source existed) —
-  that's preserved here.
-
-## Email
-
-Outbound mail is off by default. Only use a test SMTP inbox and synthetic guest addresses. Set `TEST_MAIL_TO` to the only permitted test inbox and `ENABLE_EMAIL=true` explicitly to enable the SMTP integration. The server omits temporary PINs and document names.
-
-## Local development boundary
-
-This is a single-user demo. Use synthetic data. The API binds to 127.0.0.1, limits request sizes, rejects unrecognized origins and disables response caching. Use a local development server on port 3000, 4173, 5173, 5500, 8000 or 8080. Use the included frontend dev server.
-
-Do not expose this API through a public tunnel. An origin check does not authenticate users. Keep credentials in an untracked environment file.
-
-## Verify reporting
-
-Run `node --test paymentStats.test.mjs` with Node 22.12 or newer. Revenue counts paid records only. Filter the ledger and use **Download totals** for a CSV without guest details.
-
-## Interface notes
-
-The ledger uses aggregate values from the displayed transactions. Pending payments are excluded from collected revenue. The interface uses original CSS and no new third-party artwork.
-
-## Private operator mode
-
-This project is for one trusted operator. Local development is loopback-only and uses demo data. Never expose development servers to the network.
-
-For a private installation use Node 24 and set NODE_ENV=production, SITE_ORIGIN (exact HTTPS origin without a trailing slash), MONGO_URI (dedicated storage) and OPERATOR_KEY (at least 32 random URL-safe characters) at runtime on the backend. Keep secrets out of client builds, source control, logs and screenshots.
-
-Require authentication at an HTTPS reverse proxy on the same host for every page and API. Replace any incoming X-Operator-Key with the server-side key after authenticating, send Host 127.0.0.1 to Express and preserve Origin. Disable caching and keep the backend on loopback. Serve dist with an SPA fallback and forward /api to Express. Verify denied and authorized access before loading records. This is a record tracker, not a payment processor.
-
-## Offline styling
-
-The bundled utilities.css contains Tailwind CSS 3.4.19 (MIT license in the file) and original SVG line icons. No third-party script or web font is required. When adding utility classes, rebuild the Tailwind section with the Tailwind CLI using the content glob `./*.html,./src/**/*.jsx,./src/**/*.js` and preserve the license and icon rules.
+The screenshots show this project running locally. The bundled utilities include Tailwind CSS 3.4.19 under MIT with its notice in the CSS and original line icons. Dependencies retain their own licenses. No standalone project license is included. Ask the author before redistribution.
