@@ -12,7 +12,7 @@ React requests payments and registrations from Express. Mongoose provides persis
 
 **Collected revenue** includes Paid rows only. **Pending** is the outstanding balance. **Billed** is the sum of the two. This project records payments and does not process money.
 
-**Related coursework** · [Plain HTML and JavaScript](https://github.com/Udayparimi/FSD-Lab8/tree/codex/local-hotel-demo) · [Next.js App Router](https://github.com/Udayparimi/FSD-Lab9-10/tree/codex/local-hotel-demo). Each version includes its own backend. Occupancy is a placeholder wherever shown. The ledger has no room inventory feed.
+**Related coursework** · [Plain HTML and JavaScript](https://github.com/Udayparimi/FSD-Lab8/tree/main) · [Next.js App Router](https://github.com/Udayparimi/FSD-Lab9-10/tree/main). Each version includes its own backend. Occupancy is a placeholder wherever shown. The ledger has no room inventory feed.
 
 ## Run locally
 
