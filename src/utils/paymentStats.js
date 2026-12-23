@@ -35,7 +35,7 @@ export const MONTH_SHORT = [
 ];
 
 export function calculateTotalRevenue(payments) {
-  return payments.reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
+  return payments.filter(p => p.status === "Paid").reduce((sum, p) => sum + Number(p.amount || 0), 0);
 }
 
 export function calculatePaidCount(payments) {
@@ -61,8 +61,8 @@ export function getMonthlyRevenue(payments) {
       const date = new Date(payment.paymentDate);
       if (isNaN(date.getTime())) return;
 
-      const monthIndex = date.getMonth();
-      const year = date.getFullYear();
+      const monthIndex = date.getUTCMonth();
+      const year = date.getUTCFullYear();
       const key = `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
 
       if (!monthlyData[key]) {
@@ -77,7 +77,7 @@ export function getMonthlyRevenue(payments) {
         };
       }
 
-      monthlyData[key].revenue += parseFloat(payment.amount || 0);
+      if (payment.status === "Paid") monthlyData[key].revenue += parseFloat(payment.amount || 0);
       if (payment.status === "Paid") {
         monthlyData[key].paid++;
       } else {

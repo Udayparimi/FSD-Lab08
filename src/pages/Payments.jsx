@@ -33,7 +33,7 @@ export default function Payments() {
   }
 
   const totalRevenue = useMemo(
-    () => payments.reduce((sum, p) => sum + parseFloat(p.amount || 0), 0),
+    () => payments.filter(p => p.status === "Paid").reduce((sum, p) => sum + Number(p.amount || 0), 0),
     [payments]
   );
   const paidCount = useMemo(
@@ -112,8 +112,8 @@ export default function Payments() {
       return;
     }
 
-    if (parseFloat(form.amount) < 0) {
-      alert("Amount cannot be negative.");
+    if (!Number.isFinite(Number(form.amount)) || Number(form.amount) <= 0) {
+      alert("Enter a positive amount.");
       return;
     }
 
@@ -217,7 +217,8 @@ export default function Payments() {
       </div>
 
       {/* TABLE */}
-      <div className="overflow-x-auto rounded-2xl border border-[#403327]">
+      <PaymentSummary rows={visiblePayments} />
+        <div className="overflow-x-auto rounded-2xl border border-[#403327]">
         <table className="w-full">
           <thead className="bg-[#221D19]">
             <tr>
@@ -371,5 +372,39 @@ export default function Payments() {
         </div>
       )}
     </main>
+  );
+}
+
+function PaymentSummary({ rows }) {
+  const totals = { Paid: [0, 0], Pending: [0, 0] };
+  for (const row of rows) {
+    if (!Object.hasOwn(totals, row.status)) continue;
+    const cents = Math.round(Number(row.amount) * 100);
+    if (!Number.isSafeInteger(cents)) continue;
+    totals[row.status][0]++;
+    totals[row.status][1] += cents;
+  }
+  const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+  function download() {
+    const lines = Object.entries(totals).map(([status, [count, cents]]) =>
+      [status, count, (cents / 100).toFixed(2)].join(","));
+    const url = URL.createObjectURL(new Blob(["Status,Records,INR\r\n" + lines.join("\r\n")], { type: "text/csv" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "payment-totals.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  return (
+    <section aria-label="Filtered totals" style={{display:"flex", flexWrap:"wrap", gap:16,
+      padding:18, margin:"16px 0", borderRadius:14, background:"#163537", color:"#f3fffc", alignItems:"center"}}>
+      <span role="status">{rows.length} records · Collected {currency.format(totals.Paid[1] / 100)}
+        {" · "}Pending {currency.format(totals.Pending[1] / 100)}</span>
+      <button type="button" onClick={download} disabled={!rows.length}
+        style={{marginLeft:"auto", background:"#c5eadb", color:"#15342f", borderRadius:8,
+          padding:"9px 15px", fontWeight:600, cursor:rows.length ? "pointer" : "default"}}>
+        Download totals
+      </button>
+    </section>
   );
 }
