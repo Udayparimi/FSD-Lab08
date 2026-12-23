@@ -31,3 +31,9 @@ test("latest ten are newest first, independent of input order", () => {
   assert.deepEqual(getRecentPayments([rows[0], tie], 2), [rows[0], tie]);
   assert.deepEqual(getRecentPayments(rows, 0), []);
 });
+
+test("fractional amounts reconcile to the paise", () => {
+  const rows = [0.1, 0.2].map(amount => ({ amount, paymentDate: "2026-06-10", status: "Paid" }));
+  assert.equal(calculateTotalRevenue(rows), 0.3);
+  assert.equal(getMonthlyRevenue(rows)[0].revenue, 0.3);
+});

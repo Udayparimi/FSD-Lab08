@@ -13,11 +13,18 @@ import {
 export default function Reports() {
   const [payments, setPayments] = useState([]);
 
+  const [state, setState] = useState("loading");
   useEffect(() => {
+    let active = true;
     paymentsApi
       .getAll()
-      .then(setPayments)
-      .catch((err) => console.log("Error updating reports page:", err));
+      .then(rows => {
+        if (!active) return;
+        setPayments(rows);
+        setState("ready");
+      })
+      .catch(() => { if (active) setState("error"); });
+    return () => { active = false; };
   }, []);
 
   const totalRevenue = useMemo(() => calculateTotalRevenue(payments), [payments]);
@@ -41,6 +48,19 @@ export default function Reports() {
   const monthlyRows = monthlyData.filter(
     (data) => data.revenue > 0 || data.paid > 0 || data.pending > 0
   );
+
+  if (state !== "ready") {
+    return (
+      <section className="max-w-7xl mx-auto pt-32 pb-20 px-8">
+        {state === "loading" ? <p role="status">Loading payments…</p> : (
+          <div role="alert">
+            <p>Could not load your ledger.</p>
+            <button className="underline" onClick={() => window.location.reload()}>Retry</button>
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="max-w-7xl mx-auto pt-32 pb-20 px-8">

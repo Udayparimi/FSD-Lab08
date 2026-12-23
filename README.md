@@ -116,3 +116,15 @@ Run `node --test paymentStats.test.mjs` with Node 22.12 or newer. Revenue counts
 ## Interface notes
 
 The ledger uses aggregate values from the displayed transactions. Pending payments are excluded from collected revenue. The interface uses original CSS and no new third-party artwork.
+
+## Private operator mode
+
+This project is for one trusted operator. Local development is loopback-only and uses demo data. Never expose development servers to the network.
+
+For a private installation use Node 24 and set NODE_ENV=production, SITE_ORIGIN (exact HTTPS origin without a trailing slash), MONGO_URI (dedicated storage) and OPERATOR_KEY (at least 32 random URL-safe characters) at runtime on the backend. Keep secrets out of client builds, source control, logs and screenshots.
+
+Require authentication at an HTTPS reverse proxy on the same host for every page and API. Replace any incoming X-Operator-Key with the server-side key after authenticating, send Host 127.0.0.1 to Express and preserve Origin. Disable caching and keep the backend on loopback. Serve dist with an SPA fallback and forward /api to Express. Verify denied and authorized access before loading records. This is a record tracker, not a payment processor.
+
+## Offline styling
+
+The bundled utilities.css contains Tailwind CSS 3.4.19 (MIT license in the file) and original SVG line icons. No third-party script or web font is required. When adding utility classes, rebuild the Tailwind section with the Tailwind CLI using the content glob `./*.html,./src/**/*.jsx,./src/**/*.js` and preserve the license and icon rules.

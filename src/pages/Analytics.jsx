@@ -14,11 +14,18 @@ import {
 export default function Analytics() {
   const [payments, setPayments] = useState([]);
 
+  const [state, setState] = useState("loading");
   useEffect(() => {
+    let active = true;
     paymentsApi
       .getAll()
-      .then(setPayments)
-      .catch((err) => console.log("Error updating analytics page:", err));
+      .then(rows => {
+        if (!active) return;
+        setPayments(rows);
+        setState("ready");
+      })
+      .catch(() => { if (active) setState("error"); });
+    return () => { active = false; };
   }, []);
 
   const totalRevenue = useMemo(() => calculateTotalRevenue(payments), [payments]);
@@ -38,6 +45,19 @@ export default function Analytics() {
   );
 
   const maxRevenue = Math.max(...monthlyData.map((d) => d.revenue), 1);
+
+  if (state !== "ready") {
+    return (
+      <section className="max-w-7xl mx-auto pt-32 pb-20 px-8">
+        {state === "loading" ? <p role="status">Loading payments…</p> : (
+          <div role="alert">
+            <p>Could not load your ledger.</p>
+            <button className="underline" onClick={() => window.location.reload()}>Retry</button>
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="max-w-7xl mx-auto pt-32 pb-20 px-8">
@@ -77,66 +97,22 @@ export default function Analytics() {
         </div>
       </div>
 
-      {/* ANALYTICS GRID */}
-      <div className="grid lg:grid-cols-2 gap-10">
-        {/* REVENUE GRAPH */}
-        <div className="bg-[#221D19] border border-[#403327] rounded-2xl p-8">
-          <h2 className="text-2xl font-semibold mb-8">Monthly Revenue</h2>
-
-          <div className="flex items-end justify-between h-64">
-            {monthlyData.map((data) => {
-              const percentage = (data.revenue / maxRevenue) * 100;
-              const heightPx = Math.max((percentage / 100) * 256, 20);
-
-              return (
-                <div
-                  key={data.label}
-                  className="flex flex-col items-center gap-3"
-                >
-                  <div
-                    className="bg-[#C8A96A] w-10 rounded"
-                    style={{ height: `${heightPx}px` }}
-                  ></div>
-                  <span>{data.shortLabel}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* OCCUPANCY */}
-        <div className="bg-[#221D19] border border-[#403327] rounded-2xl p-8">
-          <h2 className="text-2xl font-semibold mb-8">Room Occupancy</h2>
-
-          <div className="space-y-6">
-            <div>
-              <div className="flex justify-between mb-2">
-                <span>Occupied</span>
-                <span>0%</span>
-              </div>
-              <div className="w-full bg-[#2D2622] rounded-full h-4">
-                <div
-                  className="bg-green-500 h-5 rounded-full"
-                  style={{ width: "0%" }}
-                ></div>
-              </div>
+      <section aria-label="Monthly collections" className="bg-[#221D19] border border-[#403327] rounded-2xl p-8">
+        <h2 className="text-2xl font-semibold mb-8">Collected by month</h2>
+        {!monthlyData.length && <p>No dated payments yet.</p>}
+        {monthlyData.map(row => (
+          <div key={row.label} style={{ marginBottom: 18 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+              <span>{row.label}</span>
+              <strong>{formatCurrencyFull(row.revenue)}</strong>
             </div>
-
-            <div>
-              <div className="flex justify-between mb-2">
-                <span>Available</span>
-                <span>0%</span>
-              </div>
-              <div className="w-full bg-[#2D2622] rounded-full h-4">
-                <div
-                  className="bg-blue-500 h-5 rounded-full"
-                  style={{ width: "0%" }}
-                ></div>
-              </div>
+            <div aria-hidden="true" style={{ background: "#423b35", borderRadius: 6, marginTop: 6 }}>
+              <div style={{ width: (row.revenue / maxRevenue * 100) + "%", background: "#c8a96a", height: 10, borderRadius: 6 }} />
             </div>
+            <small>{row.paid} paid · {row.pending} pending</small>
           </div>
-        </div>
-      </div>
+        ))}
+      </section>
 
       {/* RECENT ACTIVITY */}
       <div className="mt-12 bg-[#221D19] border border-[#403327] rounded-2xl p-8">
