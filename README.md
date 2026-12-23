@@ -112,3 +112,7 @@ Do not expose this API through a public tunnel. An origin check does not authent
 ## Verify reporting
 
 Run `node --test paymentStats.test.mjs` with Node 22.12 or newer. Revenue counts paid records only. Filter the ledger and use **Download totals** for a CSV without guest details.
+
+## Interface notes
+
+The ledger uses aggregate values from the displayed transactions. Pending payments are excluded from collected revenue. The interface uses original CSS and no new third-party artwork.

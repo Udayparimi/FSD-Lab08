@@ -94,7 +94,14 @@ export function getMonthlyRevenue(payments) {
 }
 
 export function getRecentPayments(payments, limit = 10) {
-  return payments.slice(-limit).reverse();
+  // Newest first, retaining API order on ties. Undated rows follow valid dates.
+  const timestamp = value => {
+    const time = Date.parse(value || "");
+    return Number.isFinite(time) ? time : -Infinity;
+  };
+  return [...payments]
+    .sort((a, b) => timestamp(b.paymentDate) - timestamp(a.paymentDate))
+    .slice(0, Math.max(0, Math.trunc(limit)));
 }
 
 export function formatCurrency(amount) {
