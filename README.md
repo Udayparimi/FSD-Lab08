@@ -16,11 +16,7 @@ this project (or keep it where it is) and run it as before.
 - `js/helper.js`'s report/analytics calculations were moved into
   `src/utils/paymentStats.js` as plain, testable functions.
 - All `fetch()` calls to the API were centralized in `src/api.js`.
-- Tailwind is still loaded via the CDN `<script>` tag (as in the
-  original), so all the original utility classes work unchanged — no
-  Tailwind build step was introduced.
-- Font Awesome and the Poppins Google Font are loaded the same way as
-  before.
+- Utility styles and original SVG icon masks are bundled locally. No external fonts are loaded.
 
 ## Project structure
 
@@ -82,13 +78,7 @@ public/
 
 ## Build for production
 
-```bash
-npm run build
-```
-
-Output goes to `dist/`. Serve it with any static file host — just make
-sure `VITE_API_URL` (baked in at build time) points at your deployed
-backend.
+Use Node 24. Run `npm ci` in both the repository root and backend, then `npm run build` in the root. Production browsers use same-origin /api requests. Use the private operator configuration below before starting either service. Never bundle operator credentials into JavaScript.
 
 ## Notes
 
